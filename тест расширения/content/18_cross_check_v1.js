@@ -155,7 +155,12 @@
         var files = 0;
         var seen = new Set();
         if (!PIPELINE.brakiDir || !PIPELINE.brakiDir.handleId || typeof v199_parseBrakiFile !== 'function') return { cases: out, files: files };
-        var entries = await orgReadDir(PIPELINE.brakiDir.handleId, []);
+        var entries;
+        try { entries = await orgReadDir(PIPELINE.brakiDir.handleId, []); }
+        catch (e) {
+            if (typeof plLog === 'function') plLog('⚠️ Перекрёстная сверка: папка браков недоступна: ' + e.message);
+            return { cases: out, files: files, error: e.message };
+        }
         for (var i = 0; i < entries.length; i++) {
             var name = typeof entries[i] === 'string' ? entries[i] : entries[i].name;
             if (!/\.xlsx$/i.test(name) || !/брак/i.test(name)) continue;
@@ -267,6 +272,7 @@
             var braki = brakiResult.cases;
             result.brakiAvailable = brakiResult.files > 0;
             result.brakiFileCount = brakiResult.files;
+            result.brakiError = brakiResult.error || '';
             var matchedGeneral = 0, statusMismatch = 0, marksCompared = 0, marksMissing = 0, plateMismatch = 0;
             var generalExits = new Map(), routeGroups = new Map();
 
@@ -380,9 +386,10 @@
         var sources = [];
         sources.push('«Общая»: ' + (r.generalAvailable ? 'подключена' : 'не выбрана'));
         sources.push('«Отметки выхода»: ' + (r.marksAvailable ? 'подключены' : 'не выбраны'));
-        sources.push('«Браки»: ' + (r.brakiAvailable ? 'подключены (' + r.brakiFileCount + ' файлов)' : (PIPELINE.brakiDir ? 'файлы не найдены' : 'не выбраны')));
+        sources.push('«Браки»: ' + (r.brakiAvailable ? 'подключены (' + r.brakiFileCount + ' файлов)' : (r.brakiError ? 'ошибка чтения' : (PIPELINE.brakiDir ? 'файлы не найдены' : 'не выбраны'))));
         sources.push('Папка «Скриншоты →»: ' + (r.targetAvailable ? 'проверена по количеству папок дат' : 'не выбрана'));
         root.appendChild(atEl('p', 'at-cross-sources', sources.join(' · ')));
+        if (r.brakiError) root.appendChild(atEl('p', 'at-cross-note', 'Папка браков не прочитана: ' + r.brakiError));
         if (r.marksAvailable) root.appendChild(atEl('p', 'at-cross-note', 'По отметкам сверяются только рейсы, для которых «Общая» дала номер выхода. Не найденная отметка не считается автоматически подменой автобуса.'));
         if (r.generalAvailable) root.appendChild(atEl('p', 'at-cross-note', 'Сопоставление с «Общей» выполняется по маршруту + дате + направлению + плановому времени. Совпадение только по времени не подменяет точное совпадение.'));
         root.appendChild(atEl('p', 'at-cross-note', 'GPS-контроль на первом этапе использует признаки нарушений из отчёта и отдельно считает папки результатов. Сравнение исходных координат GPS-треков с геометрией маршрута пока не выполняется.'));
