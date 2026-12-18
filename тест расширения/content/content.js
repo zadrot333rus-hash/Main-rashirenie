@@ -16216,7 +16216,7 @@ async function _v253_brakiAuditButtonRun(routesAuto, autoTitle) {
 
     function atNormExit(v) {
         var s = String(v == null ? '' : v).trim();
-        return s.replace(/\.0+$/, '').replace(/^0+(?=\d)/, '');
+        return typeof v208_stripZeroTail === 'function' ? v208_stripZeroTail(s) : s.replace(/\.0+$/, '');
     }
 
     function atPrevDate(date) {
