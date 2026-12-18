@@ -16381,7 +16381,7 @@ async function _v253_brakiAuditButtonRun(routesAuto, autoTitle) {
                 var dateDir = routeEntries.find(function (e) {
                     return e.kind === 'directory' && (e.name === g.date || e.name.indexOf(g.date + ' (') === 0);
                 });
-                if (!dateDir) { g.folders = 0; continue; }
+                if (!dateDir) { g.folders = 0; map[k] = g; continue; }
                 var tripEntries = await orgReadDir(ORG.targetDir.handleId, [g.route, dateDir.name]);
                 g.folders = tripEntries.filter(function (e) { return e.kind === 'directory'; }).length;
             } catch (_) { g.folders = null; }
@@ -16523,6 +16523,8 @@ async function _v253_brakiAuditButtonRun(routesAuto, autoTitle) {
             ['Нарушения скорости', r.speedViolations],
             ['Нештатные ситуации', r.incidents],
             ['Расхождения госномеров', r.plateMismatch],
+            ['Нет отметки выхода', r.marksMissing],
+            ['Статусы «Общая»/зачёт', r.statusMismatch || 0],
             ['Совпадения с браками', r.brakiMatches]
         ];
         metrics.forEach(function (m) {
@@ -16541,6 +16543,7 @@ async function _v253_brakiAuditButtonRun(routesAuto, autoTitle) {
         root.appendChild(atEl('p', 'at-cross-sources', sources.join(' · ')));
         if (r.marksAvailable) root.appendChild(atEl('p', 'at-cross-note', 'По отметкам сверяются только рейсы, для которых «Общая» дала номер выхода. Не найденная отметка не считается автоматически подменой автобуса.'));
         if (r.generalAvailable) root.appendChild(atEl('p', 'at-cross-note', 'Сопоставление с «Общей» выполняется по маршруту + дате + направлению + плановому времени. Совпадение только по времени не подменяет точное совпадение.'));
+        root.appendChild(atEl('p', 'at-cross-note', 'GPS-контроль на первом этапе использует признаки нарушений из отчёта и отдельно считает папки результатов. Сравнение исходных координат GPS-треков с геометрией маршрута пока не выполняется.'));
         if (r.targetAvailable && r.targetGroups.length) {
             var fg = atEl('div', 'at-cross-folder');
             fg.appendChild(atEl('b', '', 'Папки результатов по маршруту и дате'));
