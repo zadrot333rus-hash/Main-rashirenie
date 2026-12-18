@@ -339,6 +339,16 @@
             var target = await atScanTarget(rows);
             result.targetAvailable = !!target;
             result.targetGroups = target || [];
+            if (target) {
+                target.forEach(function (g) {
+                    var pseudo = { date: g.date, route: g.route, planTime: '—', actualTime: '', dir: '0', plate: '' };
+                    if (g.folders === 0) {
+                        atAddIssue(result, pseudo, 'missingTargetDate', 'В «Скриншотах →» не найдена папка результатов для маршрута и даты.');
+                    } else if (g.folders != null && g.folders !== g.report) {
+                        atAddIssue(result, pseudo, 'targetCountMismatch', 'Количество папок результатов (' + g.folders + ') отличается от количества строк отчёта (' + g.report + '). Проверьте структуру папок: возможны дополнительные служебные папки или неполная выгрузка.');
+                    }
+                });
+            }
             result.issues.sort(function (a, b) {
                 return a.date.localeCompare(b.date) || a.route.localeCompare(b.route, 'ru', { numeric: true }) || a.time.localeCompare(b.time);
             });
@@ -379,7 +389,9 @@
             ['Нет отметки выхода', r.marksMissing],
             ['Статусы «Общая»/зачёт', r.statusMismatch || 0],
             ['Совпадения с браками', r.brakiMatches],
-            ['Гаражный номер не совпал', r.counts.brakiVehicleMismatch || 0]
+            ['Гаражный номер не совпал', r.counts.brakiVehicleMismatch || 0],
+            ['Нет папки результатов', r.counts.missingTargetDate || 0],
+            ['Расхождение числа папок', r.counts.targetCountMismatch || 0]
         ];
         metrics.forEach(function (m) {
             var card = atEl('div', 'at-cross-metric');
