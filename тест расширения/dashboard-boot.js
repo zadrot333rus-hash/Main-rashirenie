@@ -7,7 +7,7 @@
 //   1. dir-picker.js      — мост к File System Access API на ЭТОЙ странице
 //                           (выбор файлов/папок, запись; handles живут
 //                           в IndexedDB источника chrome-extension://…);
-//   2. content/01…17      — модули конвейера; ИЛИ один content.js, если
+//   2. content/01…18      — модули конвейера; ИЛИ один content.js, если
 //                           расширение загружено одиночным файлом;
 //   3. dashboard.js::__atOnModulesReady() — «усыновление» панели.
 // Никаких inline-скриптов: CSP extension-страниц это запрещает.
