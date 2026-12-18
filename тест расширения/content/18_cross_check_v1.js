@@ -29,7 +29,7 @@
             return p[2] + '.' + p[1] + '.' + p[0];
         }
         if (/^\d{5}(\.0+)?$/.test(s)) {
-            var d = new Date(Date.UTC(1899, 11, 30) + Math.round(Number(s)) * 86400000);
+            var d = new Date(Date.UTC(1899, 11, 30) + Math.floor(Number(s)) * 86400000);
             return String(d.getUTCDate()).padStart(2, '0') + '.' +
                 String(d.getUTCMonth() + 1).padStart(2, '0') + '.' + d.getUTCFullYear();
         }
@@ -152,24 +152,31 @@
 
     async function atReadBraki(routes) {
         var out = [];
-        if (!PIPELINE.brakiDir || !PIPELINE.brakiDir.handleId || typeof v199_parseBrakiFile !== 'function') return out;
+        var files = 0;
+        var seen = new Set();
+        if (!PIPELINE.brakiDir || !PIPELINE.brakiDir.handleId || typeof v199_parseBrakiFile !== 'function') return { cases: out, files: files };
         var entries = await orgReadDir(PIPELINE.brakiDir.handleId, []);
         for (var i = 0; i < entries.length; i++) {
             var name = typeof entries[i] === 'string' ? entries[i] : entries[i].name;
             if (!/\.xlsx?$/i.test(name) || !/брак/i.test(name)) continue;
             var m = name.match(/(\d+)\s*брак/i);
             if (m && routes.size && !routes.has(String(m[1]))) continue;
+            files++;
             try {
                 var buf = await gfsReadFileBuf(PIPELINE.brakiDir.handleId, name);
                 var parsed = await v199_parseBrakiFile(buf);
                 parsed.forEach(function (b) {
-                    if (!b.route || routes.has(String(b.route))) out.push(b);
+                    if (b.route && !routes.has(String(b.route))) return;
+                    var key = b.id || [b.date, b.route, b.exit, b.t1, b.t2, b.group, b.reason].join('|');
+                    if (seen.has(key)) return;
+                    seen.add(key);
+                    out.push(b);
                 });
             } catch (e) {
                 if (typeof plLog === 'function') plLog('⚠️ Перекрёстная сверка: не прочитан файл браков ' + name + ': ' + e.message);
             }
         }
-        return out;
+        return { cases: out, files: files };
     }
 
     function atBrakMatch(row, exit, cases) {
@@ -256,8 +263,10 @@
             }
             result.marksAvailable = !!(ORG.exitMarks && ORG.exitMarks.lookup);
             var routeSet = new Set(rows.map(function (r) { return r.route; }));
-            var braki = await atReadBraki(routeSet);
-            result.brakiAvailable = braki.length > 0;
+            var brakiResult = await atReadBraki(routeSet);
+            var braki = brakiResult.cases;
+            result.brakiAvailable = brakiResult.files > 0;
+            result.brakiFileCount = brakiResult.files;
             var matchedGeneral = 0, statusMismatch = 0, marksCompared = 0, marksMissing = 0, plateMismatch = 0;
             var generalExits = new Map(), routeGroups = new Map();
 
@@ -371,7 +380,7 @@
         var sources = [];
         sources.push('«Общая»: ' + (r.generalAvailable ? 'подключена' : 'не выбрана'));
         sources.push('«Отметки выхода»: ' + (r.marksAvailable ? 'подключены' : 'не выбраны'));
-        sources.push('«Браки»: ' + (r.brakiAvailable ? 'найдены файлы с записями' : 'нет доступных записей'));
+        sources.push('«Браки»: ' + (r.brakiAvailable ? 'подключены (' + r.brakiFileCount + ' файлов)' : (PIPELINE.brakiDir ? 'файлы не найдены' : 'не выбраны')));
         sources.push('Папка «Скриншоты →»: ' + (r.targetAvailable ? 'проверена по количеству папок дат' : 'не выбрана'));
         root.appendChild(atEl('p', 'at-cross-sources', sources.join(' · ')));
         if (r.marksAvailable) root.appendChild(atEl('p', 'at-cross-note', 'По отметкам сверяются только рейсы, для которых «Общая» дала номер выхода. Не найденная отметка не считается автоматически подменой автобуса.'));
