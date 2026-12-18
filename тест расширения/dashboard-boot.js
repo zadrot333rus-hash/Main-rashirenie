@@ -44,7 +44,8 @@
         'content/14_ux_v136.js',
         'content/15_comfort_v137.js',
         'content/16_init_v138.js',
-        'content/17_braki_audit_v253_v254.js'
+        'content/17_braki_audit_v253_v254.js',
+        'content/18_cross_check_v1.js'
     ];
 
     function loadScript(src) {
