@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>AutoTrack · ПУЛЬТ</title>
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body data-dash-view="files">
+
+<!-- ═══════════════ ВЕРХНЯЯ ПАЛУБА · телеметрия + ПУСК ═══════════════
+     v258 «АМЕТРИН» (палитра: графит + фиолетовый акцент, в тон пурпурным
+     строкам портала и окнам «Плана»), мягкие радиусы, focus-ring.
+     Кнопка ЗАПУСК — в шапке, доступна с любой вкладки. Рядом —
+     готовность и управление прогоном. -->
+<header id="dash-header">
+    <div class="dash-brand">
+        <span class="dash-brand__sig" aria-hidden="true"></span>
+        <span class="dash-brand__name">ПУЛЬТ</span>
+        <span class="dash-brand__sub">AutoTrack</span>
+    </div>
+    <span class="dash-ver" id="dash-ver">v—</span>
+    <span class="dash-hr" aria-hidden="true"></span>
+    <div id="dash-portal-pill" class="pending"><span class="dot"></span><span id="dash-portal-text">Проверяю портал…</span></div>
+    <button id="dash-frozen-pill" style="display:none" title="Браузер забыл разрешение на файл(ы) — вернуть живой доступ одним кликом">Вернуть доступ</button>
+    <div class="dash-spacer"></div>
+
+    <!-- ПУСК-ДЕК: готовность + запуск + управление прогоном (наполняется из панели) -->
+    <div id="dash-launchpad">
+        <div id="dash-ready-slot"></div>
+        <div id="dash-run-slot"></div>
+    </div>
+
+    <span id="dash-clock" class="dash-clock" title="Текущее время">--:--:--</span>
+    <button id="dash-open-portal" title="Открыть портал в новой вкладке — он нужен для GPS-API">Портал ↗</button>
+    <div id="dash-actions"><!-- кнопки ? и очистка кэша из панели --></div>
+</header>
+
+<!-- ═══════════════ ПАЛУБА · рельс | рабочая зона | таймлайн ═══════════
+     Слева — узкий рельс-навигатор (вкладки), в центре — рабочая зона
+     (карточка панели), справа — вертикальный таймлайн этапов и ход
+     выполнения. ⭯ v252: вкладка «Браки» удалена (вся линия v239–v251). -->
+<main id="dash-stage">
+    <nav id="dash-rail" aria-label="Разделы ПУЛЬТа">
+        <button class="dash-rail__btn" data-dash-view-btn="params" title="Маршруты, даты, направления">
+            <span class="dash-rail__ic" aria-hidden="true">01</span>
+            <span class="dash-rail__lb">Параметры</span>
+        </button>
+        <button class="dash-rail__btn" data-dash-view-btn="files" title="Папки и файлы проекта: автонастройка и слоты">
+            <span class="dash-rail__ic" aria-hidden="true">02</span>
+            <span class="dash-rail__lb">Ресурсы</span>
+            <b class="dash-rail__badge" id="dash-res-badge" title="Заполнено слотов ресурсов">0/10</b>
+        </button>
+        <button class="dash-rail__btn" data-dash-view-btn="utils" title="Журнал в файл, отчёт, сверки">
+            <span class="dash-rail__ic" aria-hidden="true">03</span>
+            <span class="dash-rail__lb">Утилиты</span>
+        </button>
+        <div class="dash-rail__spring"></div>
+        <span class="dash-rail__mark" title="ПУЛЬТ · аметин" aria-hidden="true">◈</span>
+    </nav>
+
+    <section id="dash-workspace">
+        <div class="dash-sky" aria-hidden="true"></div>
+        <div id="dash-panel-slot"></div>
+    </section>
+
+    <aside id="dash-side">
+        <div class="dash-side__cap">Этапы</div>
+        <div id="dash-phases-slot"><!-- таймлайн фаз (#pl-phases) --></div>
+        <div class="dash-side__cap">Ход выполнения</div>
+        <div id="dash-progress-slot"><!-- текст хода (#pl-progress) --></div>
+        <div class="dash-side__spring"></div>
+    </aside>
+</main>
+
+<!-- ═══════════════ ДОК · журнал-терминал на всю ширину ═══════════════ -->
+<section id="dash-dock" aria-label="Журнал">
+    <!-- карточка журнала (.pl-card--log) переезжает сюда целиком -->
+</section>
+
+<!-- ═══════════════ СТАТУС-БАР · прогресс, ETA, подсказки ═════════════ -->
+<footer id="dash-statusbar">
+    <div class="dash-statusbar__prog">
+        <div class="dash-statusbar__track" id="dash-bar-slot"><!-- #pl-progress-bar --></div>
+        <span id="dash-eta-slot"><!-- #pl-eta --></span>
+    </div>
+    <span class="dash-statusbar__sep" aria-hidden="true"></span>
+    <span class="dash-kbd">Ctrl+2</span> ПУЛЬТ
+    <span class="dash-kbd">Ctrl+3</span> Сопоставление
+    <span class="dash-kbd">Ctrl+4</span> Пакетный режим
+    <span class="dash-kbd">Ctrl+9</span> клавиши
+    <span class="dash-statusbar__spring"></span>
+    <span class="dash-statusbar__note">вкладка портала должна быть открыта — GPS-API ходит через неё</span>
+</footer>
+
+<!-- dashboard.js первым: определяет __atOnModulesReady (без chrome-вызовов при загрузке).
+     dashboard-boot.js вторым: ставит флаг ПУЛЬТа и ПОСЛЕДОВАТЕЛЬНО грузит
+     dir-picker.js + 17 модулей (или один content.js), затем вызывает __atOnModulesReady. -->
+<script src="dashboard.js"></script>
+<script src="dashboard-boot.js"></script>
+</body>
+</html>
