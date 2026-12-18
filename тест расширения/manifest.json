@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "Auto Track DeepInject",
+  "version": "7.70",
+  "description": "ПУЛЬТ v260 «ЧЁСТНАЯ АРИФМЕТИКА ЖУРНАЛА»: «Сделано ДО правок» и «ОСТАЛОСЬ» в журнале правок считает ОДИН парсер (_v205_countRouteTrips) — арифметика секции сходится, кейс 16.12.2026/290 («531 − 202 ≠ 485», заниженный инлайн-скан терял папки «(рейс N)» и с пометками) больше не повторяется; не-разобранные имена папок честно показываются в ИТОГО прогона. Прежнее v259 «ГАРМОНИЯ ДАТ»: фикс дублей папок дат — скриншоты и валидация пишут в ФАКТИЧЕСКУЮ папку даты («26.11.2026 (53 пр., 53 обр.)»), слияние дублей дат с переносом уникальных рейсов; удаление лишних/браков пересобирает путь по факту — больше нет «НЕ удалён: A requested file or directory could not be found». Прежнее v258 «АМЕТРИН»: редизайн интерфейса — графит + фиолетовый акцент в тон пурпурным строкам портала и окнам «Плана». Прежнее v257: АВТОСВЕРКА БРАКОВ перед удалением лишних папок. Тесты: tools/test_v255_audit.js, tools/test_v259_date_dirs.js, tools/test_v260_journal_arithmetic.js",
+  "permissions": [
+    "scripting",
+    "tabs",
+    "downloads",
+    "storage",
+    "unlimitedStorage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content/01_utils.js",
+        "content/02_core.js",
+        "content/03_api_gps.js",
+        "content/04_files_intervals.js",
+        "content/05_render.js",
+        "content/06_run_batch.js",
+        "content/07_batch_org_v113_v114.js",
+        "content/09_braki_sverka_v191_v199_v205.js",
+        "content/10_schedule_v119.js",
+        "content/11_pipeline_v120.js",
+        "content/12_etalon_v200_phases.js",
+        "content/13_match_exits_v118.js",
+        "content/14_ux_v136.js",
+        "content/15_comfort_v137.js",
+        "content/16_init_v138.js",
+        "content/17_braki_audit_v253_v254.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Auto Track — открыть ПУЛЬТ"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "page-inject.js",
+        "dir-picker.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
+}
