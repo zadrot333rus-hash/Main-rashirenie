@@ -158,13 +158,13 @@
         var entries = await orgReadDir(PIPELINE.brakiDir.handleId, []);
         for (var i = 0; i < entries.length; i++) {
             var name = typeof entries[i] === 'string' ? entries[i] : entries[i].name;
-            if (!/\.xlsx?$/i.test(name) || !/брак/i.test(name)) continue;
+            if (!/\.xlsx$/i.test(name) || !/брак/i.test(name)) continue;
             var m = name.match(/(\d+)\s*брак/i);
             if (m && routes.size && !routes.has(String(m[1]))) continue;
-            files++;
             try {
                 var buf = await gfsReadFileBuf(PIPELINE.brakiDir.handleId, name);
                 var parsed = await v199_parseBrakiFile(buf);
+                files++;
                 parsed.forEach(function (b) {
                     if (b.route && !routes.has(String(b.route))) return;
                     var key = b.id || [b.date, b.route, b.exit, b.t1, b.t2, b.group, b.reason].join('|');
