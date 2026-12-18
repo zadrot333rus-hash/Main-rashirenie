@@ -313,7 +313,12 @@
                 if (row.defect) atAddIssue(result, row, 'defect', 'В отчёте указано: ' + row.defect);
                 var exit = ob && ob.exit ? ob.exit : '';
                 var brak = atBrakMatch(row, exit, braki);
-                if (brak) atAddIssue(result, row, 'brakiMatch', 'Совпадение с браком: ' + (brak.group || '') + ' ' + (brak.reason || brak.brak || '') + (brak.t1 || brak.t2 ? ' [' + (brak.t1 || '?') + '–' + (brak.t2 || '?') + ']' : ''));
+                if (brak) {
+                    atAddIssue(result, row, 'brakiMatch', 'Совпадение с браком: ' + (brak.group || '') + ' ' + (brak.reason || brak.brak || '') + (brak.t1 || brak.t2 ? ' [' + (brak.t1 || '?') + '–' + (brak.t2 || '?') + ']' : ''));
+                    if (brak.gar && row.garage && atNormExit(brak.gar) !== atNormExit(row.garage)) {
+                        atAddIssue(result, row, 'brakiVehicleMismatch', 'Гаражный номер в браке (' + brak.gar + ') отличается от номера в отчёте (' + row.garage + '). Проверьте, не перепутан ли автобус/выход.');
+                    }
+                }
             });
 
             if (generalIndex) {
@@ -373,7 +378,8 @@
             ['Расхождения госномеров', r.plateMismatch],
             ['Нет отметки выхода', r.marksMissing],
             ['Статусы «Общая»/зачёт', r.statusMismatch || 0],
-            ['Совпадения с браками', r.brakiMatches]
+            ['Совпадения с браками', r.brakiMatches],
+            ['Гаражный номер не совпал', r.counts.brakiVehicleMismatch || 0]
         ];
         metrics.forEach(function (m) {
             var card = atEl('div', 'at-cross-metric');
